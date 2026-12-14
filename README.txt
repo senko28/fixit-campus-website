@@ -12,3 +12,11 @@ HOW TO CHECK CODE:
 right click "index.html" and select "Open with Notepad" to display the code.
 
 backend database is done with SUPABASE: "schema.sql"
+
+Contributors / Team Members:
+Zeyad Mohamed
+Omar Mohamed Hashem 
+Sama Mohamed 
+Khaled Yasser 
+Retaj Ahmed
+
