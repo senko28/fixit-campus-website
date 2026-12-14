@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fixit Campus</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--maroon:#7a1428;--deep:#3f0a17;--cream:#faf5ef;--pink:#f8e1e4;--pinks:#fcf0f1;--gold:#c9a24b;--gd:#8f6b1b;--ink:#2b1519;--muted:#6e5a5e;--line:#e8d9d3}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.6 Manrope,system-ui,sans-serif}
+a{color:var(--maroon);font-weight:600}
+.nav{background:var(--deep);color:#fff;padding:14px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.brand{font:700 22px Manrope,system-ui,sans-serif;display:flex;gap:10px;align-items:center}
+#menu{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nav a{color:#f0d5d9;font-weight:600;padding:8px 14px;border-radius:99px;text-decoration:none}.nav a:hover{background:#ffffff1c;color:#fff}
+.nav .btn{background:none;border:1px solid #c9a24bbf;color:#f6e3b0;margin-left:10px;padding:6px 16px;min-height:0;border-radius:99px}.nav .btn:hover{background:#ffffff1c}
+#banner{background:var(--pink);color:var(--deep);padding:9px 32px;font-size:14px;border-bottom:1px solid #f0cdd2}
+main{max-width:1100px;margin:0 auto;padding:32px 20px 44px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3,p{margin:0}h1,h2,h3{color:var(--deep)}h1{font-weight:800;font-size:30px;line-height:1.2}h2{font-size:19px;font-weight:700}h3{font-size:16px}
+.mu{color:var(--muted)}
+.card,.it{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.it{padding:14px 16px;border-radius:14px;gap:5px;cursor:pointer}.it.sel{border-color:var(--maroon);background:var(--pinks)}
+.narrow{max-width:720px;margin:0 auto;width:100%}.col{display:flex;flex-direction:column;gap:12px}
+label{font-weight:600;font-size:14px;color:var(--deep);display:flex;flex-direction:column;gap:6px}label.chk{flex-direction:row;font-weight:400;align-items:center}
+input,select,textarea{width:100%;padding:11px 12px;min-height:46px;border:1px solid #9a8286;border-radius:10px;font:inherit;font-weight:400;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:auto;min-height:0;accent-color:var(--maroon)}
+.btn{background:var(--maroon);color:#fff;border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:700;min-height:46px;cursor:pointer}
+.btn:hover{background:#5e0f1e}.btn.o{background:#fff;color:var(--maroon);border:1.5px solid var(--maroon)}.btn.o:hover{background:var(--pinks)}
+.btn.sm{min-height:36px;padding:5px 14px}.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.g2,.g3,.g2s{display:grid;gap:20px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g2s{grid-template-columns:330px 1fr;align-items:start}
+.chip{display:inline-block;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:700}
+.pending{background:#fbefd0;color:#73480a}.in_progress{background:#e4ebf5;color:#25476f}.resolved{background:#e1f1e6;color:#1d5c3b}.urgent{background:#a3122b;color:#fff}
+.err{background:#fde3e1;color:#8a1c14;padding:10px;border-radius:8px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--maroon);font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.th{width:90px;height:70px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.big{width:100%;max-height:320px;object-fit:cover;border-radius:10px}
+.bar{height:8px;background:var(--pink);border-radius:4px}.bar i{display:block;height:8px;background:var(--maroon);border-radius:4px}
+.card>span.mu+h2{font-size:36px;color:var(--maroon)}
+.rank{font:800 30px Manrope,system-ui,sans-serif;color:var(--gd);min-width:40px}
+.hero{background:var(--deep);color:#fff;border-radius:16px;padding:44px 40px;display:flex;flex-direction:column;gap:16px}
+.hero h1{color:#fff;font-size:38px}.hero p{color:#ecd2d6}
+.eye{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.perk{display:flex;gap:12px;align-items:center;font-weight:600}.perk i{width:34px;height:34px;border-radius:10px;background:#c9a24b2e;display:block}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:760px){.g2,.g3,.g2s{grid-template-columns:1fr}.nav{padding:12px 16px}#banner{padding:9px 16px}.hero{padding:28px 22px}.hero h1{font-size:28px}}
+</style></head><body>
+<div class="nav"><div class="brand"><span id="logo"></span>Fixit Campus</div><div id="menu"></div></div>
+<div id="banner"></div><main id="app"></main>
+<script>
+/* =====================================================================
+   FIXIT CAMPUS: campus maintenance reporting website
+   How the file is organised:
+     1. Settings      2. Constants      3. Helper functions (testable)
+     4. Database class (all Supabase calls)   5. Screen state
+     6. Screens (what the user sees)          7. Start
+   ===================================================================== */
+
+/* ===================== 1. SETTINGS ===================== */
+// The two values that connect this website to your Supabase project.
+const SUPABASE_URL = "https://slkqgcnestcxffuicxyc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_gj2mNvIEoNZTSn4RcaXxkQ_ddVL__wb"; // public key only, NEVER the secret key
+
+/* ===================== 2. CONSTANTS ===================== */
+const STAFF = ["General repairs worker", "Electrician", "Plumber", "IT technician"];
+const PROBLEM_TYPES = ["Furniture", "Computer or equipment", "Electrical", "Plumbing", "Other"];
+const BUILDINGS = ["A", "B", "C"];
+const ROOM_TYPES = ["Lab", "Classroom", "Lecture hall", "Office"];
+const STATUS_LABELS = { pending: "Pending", in_progress: "In progress", resolved: "Resolved" };
+const MAX_PHOTOS = 2;     // a student can attach up to 2 photos
+const REFRESH_MS = 5000;  // live updates: the open screen refreshes every 5 seconds
+const DAY_MS = 864e5;     // milliseconds in one day
+
+/* ===================== 3. HELPER FUNCTIONS =====================
+   Pure functions: they only take values and return values.
+   They never touch the screen or the database, so they are easy to test. */
+
+// Stops text typed by users from being run as HTML code
+function escapeHtml(text) {
+  const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+  return String(text ?? "").replace(/[&<>"]/g, c => map[c]);
+}
+
+// "sara" becomes "sara@fixit.campus"; a full email is kept as it is
+function loginEmail(id) {
+  id = id.trim().toLowerCase();
+  return id.includes("@") ? id : id + "@fixit.campus";
+}
+
+// The short name shown to admins: "sara264661@bue.edu.eg" becomes "sara264661"
+function displayName(id) {
+  return id.trim().toLowerCase().split("@")[0];
+}
+
+// "21 Nov, 09:40"
+function formatDate(time) {
+  return new Date(time).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+// "Building A, Classroom 204"
+function locationText(report) {
+  return `Building ${report.building}, ${report.room_type} ${report.room_number}`;
+}
+
+// Urgent (safety) reports first, then newest first
+function sortReports(list) {
+  return [...list].sort((a, b) => (b.urgent - a.urgent) || (new Date(b.created_at) - new Date(a.created_at)));
+}
+
+// Keeps only reports that match the chosen building and problem type ("" means all)
+function filterReports(list, building, type) {
+  return list.filter(r => (!building || r.building === building) && (!type || r.problem_type === type));
+}
+
+// { pending: 2, in_progress: 1, resolved: 3 }
+function countByStatus(list) {
+  const counts = { pending: 0, in_progress: 0, resolved: 0 };
+  list.forEach(r => counts[r.status]++);
+  return counts;
+}
+
+// Counts reports per value of one field, e.g. countBy(list, "building") gives { A: 2, B: 1 }
+function countBy(list, key) {
+  const counts = {};
+  list.forEach(r => { counts[r[key]] = (counts[r[key]] || 0) + 1; });
+  return counts;
+}
+
+// Average number of days between "created" and "resolved" (0 if nothing is resolved yet)
+function averageDaysToFix(list) {
+  const done = list.filter(r => r.resolved_at);
+  if (done.length === 0) return 0;
+  const totalMs = done.reduce((sum, r) => sum + (new Date(r.resolved_at) - new Date(r.created_at)), 0);
+  return totalMs / done.length / DAY_MS;
+}
+
+// True when the report changed after the student last opened it ("New update" tag)
+function hasNewUpdate(report, lastSeen) {
+  return report.history.length > 1 && new Date(report.updated_at) > new Date(lastSeen || 0);
+}
+
+// Puts a new entry at the top of the history list (newest first)
+function addHistory(history, text, time) {
+  return [{ t: time, text }, ...(history || [])];
+}
+
+// Checks an admin action before it is sent. Returns an error message, or null if it is fine.
+function validateAction(kind, input) {
+  if (kind === "resolve" && !input.fixPhoto) return "Attach a fix photo first";
+  if (kind === "note" && !input.estimate && !input.note) return "Fill in an estimate or a note";
+  return null;
+}
+/* ===================== END OF HELPER FUNCTIONS ===================== */
+
+/* ===================== LOGO (SVG drawing from the design file) ===================== */
+const logo=(n=30,bg='#7a1428',fg='#faf5ef',ac='#c9a24b')=>`<svg width="${n}" height="${n}" viewBox="0 0 64 64"><g transform="translate(32 32) scale(.78) translate(-32 -32)"><g fill="${bg}"><circle cx="32" cy="32" r="24"/><rect x="29.4" y="3" width="5.2" height="8" rx="1.3" transform="rotate(0 32 32)"/><rect x="29.4" y="3" width="5.2" height="8" rx="1.3" transform="rotate(30 32 32)"/><rect x="29.4" y="3" width="5.2" height="8" rx="1.3" transform="rotate(60 32 32)"/><rect x="29.4" y="3" width="5.2" height="8" rx="1.3" transform="rotate(90 32 32)"/><rect x="29.4" y="3" width="5.2" height="8" rx="1.3" transform="rotate(120 32 32)"/><rect x="29.4" y="3" width="5.2" height="8" rx="1.3" transform="rotate(150 32 32)"/><rect x="29.4" y="3" width="5.2" height="8" rx="1.3" transform="rotate(180 32 32)"/><rect x="29.4" y="3" width="5.2" height="8" rx="1.3" transform="rotate(210 32 32)"/><rect x="29.4" y="3" width="5.2" height="8" rx="1.3" transform="rotate(240 32 32)"/><rect x="29.4" y="3" width="5.2" height="8" rx="1.3" transform="rotate(270 32 32)"/><rect x="29.4" y="3" width="5.2" height="8" rx="1.3" transform="rotate(300 32 32)"/><rect x="29.4" y="3" width="5.2" height="8" rx="1.3" transform="rotate(330 32 32)"/></g><circle cx="32" cy="32" r="19" fill="none" stroke="${ac}" stroke-width="1.6"/></g><g transform="translate(32 32) scale(1.04) translate(-32 -32)"><g transform="rotate(-45 32 32)"><rect x="30.9" y="7" width="2.2" height="29" fill="${fg}" stroke="${bg}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/><polygon points="30.9,7 33.1,7 34.2,3.5 29.8,3.5" fill="${fg}" stroke="${bg}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/><rect x="28.3" y="34" width="7.4" height="26" rx="3.7" fill="${ac}" stroke="${bg}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/><rect x="28.3" y="43" width="7.4" height="1.8" fill="${bg}"/><rect x="28.3" y="48" width="7.4" height="1.8" fill="${bg}"/><rect x="28.3" y="53" width="7.4" height="1.8" fill="${bg}"/></g><g transform="rotate(45 32 32)"><rect x="29.6" y="18" width="4.8" height="36" rx="2.4" fill="${fg}" stroke="${bg}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/><circle cx="32" cy="14" r="8" fill="${fg}" stroke="${bg}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/><rect x="29" y="5" width="6" height="8.5" fill="${bg}"/><circle cx="32" cy="55" r="3.8" fill="${fg}" stroke="${bg}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/><circle cx="32" cy="55" r="1.3" fill="${bg}"/></g></g></svg>`;
+
+/* ===================== 4. DATABASE CLASS =====================
+   Every call to Supabase lives here, so the screens never talk to the database directly. */
+class FixitApi {
+  constructor(client) { this.db = client; }
+
+  // Logs in and returns { id, name, role }
+  async login(id, password) {
+    const { data, error } = await this.db.auth.signInWithPassword({ email: loginEmail(id), password });
+    if (error) throw new Error("Wrong name ID or password");
+    const { data: profile } = await this.db.from("profiles").select("role").eq("id", data.user.id).single();
+    if (!profile) throw new Error("This user has no role yet. Run the profiles SQL step.");
+    return { id: data.user.id, name: displayName(id), role: profile.role };
+  }
+
+  async logout() { await this.db.auth.signOut(); }
+
+  // Students get only their own reports and admins get all of them (Row Level Security decides)
+  async getReports() {
+    const { data, error } = await this.db.from("reports").select("*").order("created_at", { ascending: false });
+    if (error) throw error;
+    return data;
+  }
+
+  // A student sends a new report
+  async addReport(report, studentName) {
+    const time = new Date().toISOString();
+    const row = { ...report, student_name: studentName, status: "pending", created_at: time, updated_at: time,
+                  history: addHistory([], "Report sent, status Pending", time) };
+    const { error } = await this.db.from("reports").insert(row);
+    if (error) throw new Error(error.message);
+  }
+
+  // An admin changes a report (assign, note, resolve, reopen) and the change is logged in the history
+  async updateReport(report, changes, historyText) {
+    const time = new Date().toISOString();
+    const row = { ...changes, updated_at: time, history: addHistory(report.history, historyText, time) };
+    const { error } = await this.db.from("reports").update(row).eq("id", report.id);
+    if (error) throw new Error(error.message.includes("check") ? "The database rule blocked this (needs a staff member or a fix photo)" : error.message);
+  }
+
+  // A student confirms a fix (one confirmation per student per report)
+  async confirmFix(reportId, comment) {
+    const { error } = await this.db.from("confirmations").insert({ report_id: reportId, comment });
+    if (error) throw new Error("You already confirmed this fix");
+  }
+
+  // Comments and likes of a fix, and whether the current student already confirmed it
+  async getConfirmInfo(reportId) {
+    const { data: all } = await this.db.from("fix_comments").select("*").eq("report_id", reportId);
+    const { data: mine } = await this.db.from("confirmations").select("id").eq("report_id", reportId);
+    return { comments: all || [], likes: (all || []).length, mine: !!(mine && mine.length) };
+  }
+
+  // Resolved reports ranked by likes (the view hides the student names)
+  async getBestFixes() {
+    const { data } = await this.db.from("best_fixes").select("*");
+    return data || [];
+  }
+}
+
+// Shrinks a photo to 640 px and returns it as text, so it can be stored in the database
+function shrinkPhoto(file, maxSize = 640) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/jpeg", 0.7));
+    };
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+/* ===================== 5. SCREEN STATE ===================== */
+const api = new FixitApi(supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
+let me = JSON.parse(sessionStorage.getItem("me") || "null"); // the logged-in user { id, name, role }
+let refresh = null;     // function that redraws the open screen every 5 seconds
+let photos = [];        // photos chosen for the report being written
+let fixPhoto = null;    // fix photo chosen by the admin
+let selectedId = null;  // report open in "My reports"
+let reports = [];       // reports currently loaded
+
+const $ = id => document.getElementById(id);
+const readSeen = () => JSON.parse(localStorage.getItem("fixitSeen") || "{}"); // when each report was last opened
+function markSeen(id) { const seen = readSeen(); seen[id] = new Date().toISOString(); localStorage.setItem("fixitSeen", JSON.stringify(seen)); }
+function showError(error) { $("err").textContent = error.message; $("err").hidden = false; }
+
+// Small pieces of HTML used by several screens
+const chip = status => `<span class="chip ${status}">${STATUS_LABELS[status]}</span>`;
+const urgentTag = r => r.urgent ? '<span class="chip urgent">Urgent</span>' : "";
+const option = x => `<option>${x}</option>`;
+const buildingOptions = BUILDINGS.map(b => `<option value="${b}">Building ${b}</option>`).join("");
+const photoStrip = list => `<div class="row" style="justify-content:flex-start">${(list || []).map(p => `<img src="${escapeHtml(p)}" class="th">`).join("")}</div>`;
+const historyList = list => list.map(h => `<div class="it" style="cursor:default"><b>${formatDate(h.t)}</b><span class="mu">${escapeHtml(h.text)}</span></div>`).join("");
+
+// The top menu changes with the role of the logged-in user
+function drawMenu() {
+  const link = (fn, text) => `<a href="#" onclick="${fn}();return false">${text}</a>`;
+  let html = "";
+  if (me) {
+    html += me.role === "admin"
+      ? link("showAdminList", "All reports") + link("showStats", "Statistics")
+      : link("showReportForm", "Report problem") + link("showMyReports", 'My reports <b id="bd" class="chip urgent" style="display:none"></b>');
+    html += link("showBestFixes", "Best fixes") + '<button class="btn" onclick="doLogout()">Log out</button>';
+  }
+  $("menu").innerHTML = html;
+  if (me && me.role === "student") updateBadge();
+}
+
+// Shows how many of the student's reports have a new update
+async function updateBadge() {
+  try {
+    const seen = readSeen();
+    const count = (await api.getReports()).filter(r => hasNewUpdate(r, seen[r.id])).length;
+    const badge = $("bd");
+    if (badge) { badge.textContent = count; badge.style.display = count ? "inline" : "none"; }
+  } catch (e) { /* the badge is optional, so errors are ignored */ }
+}
+
+/* ===================== 6. SCREENS ===================== */
+
+// ---------- Login (FR1) ----------
+function showLogin() {
+  $("app").innerHTML = `<div class="g2" style="align-items:center;gap:40px">
+    <div class="hero">${logo(64, "#faf5ef", "#7a1428")}<span class="eye">Campus maintenance</span><h1>Report a campus problem in a minute</h1>
+      <p>Log in with your name ID and password, report the problem and follow the repair live.</p>
+      <div class="perk"><i></i>Snap a photo of the damage</div><div class="perk"><i></i>Follow the repair live</div><div class="perk"><i></i>See proof that it was fixed</div></div>
+    <form class="card" onsubmit="doLogin(event)"><h2>Log in</h2><div id="err" class="err" hidden></div>
+      <label>Name ID or email<input id="u" placeholder="name or full email" autocomplete="username"></label>
+      <label>Password<input id="p" type="password" autocomplete="current-password"></label>
+      <button class="btn">Log in</button></form></div>`;
+}
+
+async function doLogin(event) {
+  event.preventDefault();
+  try {
+    me = await api.login($("u").value, $("p").value);
+    sessionStorage.setItem("me", JSON.stringify(me)); // remember the user while the tab is open
+    start();
+  } catch (error) { showError(error); }
+}
+
+async function doLogout() {
+  await api.logout();
+  sessionStorage.removeItem("me");
+  me = null;
+  start();
+}
+
+// ---------- Student: report a problem (FR2) ----------
+function showReportForm() {
+  refresh = null; photos = [];
+  $("app").innerHTML = `<form class="card narrow" onsubmit="sendReport(event)"><h1>Report a problem</h1>
+    <div class="g3">
+      <label>Building<select id="b">${buildingOptions}</select></label>
+      <label>Room type<select id="rt">${ROOM_TYPES.map(option).join("")}</select></label>
+      <label>Room number<input id="rn" placeholder="204" required></label></div>
+    <label>Problem type<select id="pt">${PROBLEM_TYPES.map(option).join("")}</select></label>
+    <label>Details<textarea id="d" rows="4" minlength="5" required placeholder="Describe what is broken"></textarea></label>
+    <label>Photos (up to ${MAX_PHOTOS})<input type="file" accept="image/*" multiple onchange="addPhotos(this)"></label>
+    <div id="pv" class="row" style="justify-content:flex-start"></div>
+    <label class="chk"><input type="checkbox" id="ur">&nbsp;This is a safety risk (urgent)</label>
+    <div id="err" class="err" hidden></div><button class="btn">Send report</button></form>`;
+}
+
+async function addPhotos(input) {
+  for (const file of input.files) if (photos.length < MAX_PHOTOS) photos.push(await shrinkPhoto(file));
+  input.value = "";
+  $("pv").innerHTML = photos.map(p => `<img src="${p}" class="th">`).join("");
+}
+
+async function sendReport(event) {
+  event.preventDefault();
+  try {
+    await api.addReport({
+      building: $("b").value, room_type: $("rt").value, room_number: $("rn").value.trim(),
+      problem_type: $("pt").value, description: $("d").value.trim(), urgent: $("ur").checked, photos
+    }, me.name);
+    showMyReports();
+  } catch (error) { showError(error); }
+}
+
+// ---------- Student: my reports, details and confirm fix (FR3, FR9, FR10) ----------
+async function showMyReports() {
+  drawMenu(); selectedId = null;
+  $("app").innerHTML = `<h1>My reports <span class="chip in_progress">Live updates on</span></h1>
+    <div class="g2s"><div id="list" class="col"></div><div id="det" class="card"><p class="mu">Select a report</p></div></div>`;
+  await drawReportList();
+  if (reports[0]) pickReport(reports[0].id);
+  refresh = async () => { // runs every 5 seconds (not while the student is typing a comment)
+    await drawReportList();
+    if (selectedId && document.activeElement.tagName !== "TEXTAREA") pickReport(selectedId);
+  };
+}
+
+async function drawReportList() {
+  reports = await api.getReports();
+  const seen = readSeen();
+  $("list").innerHTML = reports.length ? reports.map(r => `
+    <div class="it ${r.id === selectedId ? "sel" : ""}" onclick="pickReport('${r.id}')">
+      <div class="row"><b>${escapeHtml(r.problem_type)} · ${escapeHtml(r.building)}-${escapeHtml(r.room_number)}</b>${chip(r.status)}</div>
+      <span class="mu">${escapeHtml(locationText(r))}</span>
+      <div>${urgentTag(r)} ${hasNewUpdate(r, seen[r.id]) ? '<span class="chip urgent">New update</span>' : ""}</div></div>`).join("")
+    : '<p class="mu">No reports yet</p>';
+  drawMenu();
+}
+
+async function pickReport(id) {
+  selectedId = id;
+  const r = reports.find(x => x.id === id);
+  if (!r) return;
+  markSeen(id);
+  const info = r.status === "resolved" ? await api.getConfirmInfo(id) : null; // likes only exist for resolved reports
+  document.querySelectorAll(".it").forEach(e => e.classList.toggle("sel", e.getAttribute("onclick") === `pickReport('${id}')`));
+  $("det").innerHTML = `<div class="row"><h2>${escapeHtml(r.problem_type)}</h2>${chip(r.status)}</div>
+    <p class="mu">${escapeHtml(locationText(r))}</p><p>${escapeHtml(r.description)}</p>${photoStrip(r.photos)}
+    ${r.estimate || r.note ? `<div class="it" style="cursor:default"><b>Estimated time: ${escapeHtml(r.estimate || "-")}</b><span class="mu">${escapeHtml(r.note || "")}</span></div>` : ""}
+    ${r.staff ? `<p class="mu">Assigned to: ${escapeHtml(r.staff)}</p>` : ""}
+    ${info ? fixSection(r, info) : ""}
+    <h3>History</h3>${historyList(r.history)}`;
+}
+
+// The "Fix photo + Confirm fix and like" part of a resolved report
+function fixSection(r, info) {
+  const comments = info.comments.filter(c => c.comment)
+    .map(c => `<div class="it" style="cursor:default"><b>A student</b>${escapeHtml(c.comment)}</div>`).join("");
+  return `<h3>Fix photo</h3>${r.fix_photo ? `<img src="${escapeHtml(r.fix_photo)}" class="big">` : ""}
+    <label>Comment (optional)<textarea id="cm" rows="2"></textarea></label>
+    <div class="row"><button class="btn" ${info.mine ? "disabled" : ""} onclick="confirmFix('${r.id}')">${info.mine ? "You confirmed this fix" : "Confirm fix and like"}</button><b>${info.likes} likes</b></div>${comments}`;
+}
+
+async function confirmFix(id) {
+  try { await api.confirmFix(id, $("cm").value.trim() || null); pickReport(id); }
+  catch (error) { alert(error.message); }
+}
+
+// ---------- Everyone: best fixes (FR10) ----------
+async function showBestFixes() {
+  drawMenu(); refresh = null;
+  const fixes = await api.getBestFixes();
+  $("app").innerHTML = `<h1>Best fixes</h1><p class="mu">Resolved reports ranked by likes.</p>` + (fixes.length ? fixes.map((r, i) => `
+    <div class="card row"><span class="rank">${i + 1}</span>
+      <div style="flex:1"><h3>${escapeHtml(r.problem_type)}</h3><span class="mu">${escapeHtml(locationText(r))} · reported by a student</span><br><b>${r.likes} likes</b></div>
+      ${r.fix_photo ? `<img src="${escapeHtml(r.fix_photo)}" class="th">` : ""}</div>`).join("") : '<p class="mu">No resolved reports yet</p>');
+}
+
+// ---------- Admin: all reports with filters (FR4) ----------
+async function showAdminList() {
+  drawMenu();
+  $("app").innerHTML = `<div class="row"><h1>All reports</h1><div class="row">
+      <select id="fb" onchange="drawAdminList()"><option value="">All buildings</option>${buildingOptions}</select>
+      <select id="ft" onchange="drawAdminList()"><option value="">All problem types</option>${PROBLEM_TYPES.map(option).join("")}</select></div></div>
+    <div id="ct" class="g3"></div>
+    <div class="card" style="overflow-x:auto"><p class="mu">Urgent reports are listed first.</p><table id="tb"></table></div>`;
+  await drawAdminList();
+  refresh = drawAdminList;
+}
+
+async function drawAdminList() {
+  reports = await api.getReports();
+  const counts = countByStatus(reports);
+  $("ct").innerHTML = Object.keys(STATUS_LABELS).map(s => `<div class="card"><span class="mu">${STATUS_LABELS[s]}</span><h2>${counts[s]}</h2></div>`).join("");
+  const rows = sortReports(filterReports(reports, $("fb").value, $("ft").value));
+  $("tb").innerHTML = "<tr><th>Problem</th><th>Type</th><th>Location</th><th>Student</th><th>Status</th><th></th></tr>" + (rows.map(r => `
+    <tr><td>${escapeHtml(r.description.slice(0, 40))} ${urgentTag(r)}</td><td>${escapeHtml(r.problem_type)}</td>
+    <td>${escapeHtml(r.building)}-${escapeHtml(r.room_number)}</td><td>${escapeHtml(r.student_name)}</td><td>${chip(r.status)}</td>
+    <td><button class="btn o sm" onclick="showAdminDetail('${r.id}')">Open →</button></td></tr>`).join("")
+    || '<tr><td colspan="6" class="mu">No reports</td></tr>');
+}
+
+// ---------- Admin: one report (FR5 to FR9) ----------
+function showAdminDetail(id) {
+  refresh = null; fixPhoto = null;
+  const r = reports.find(x => x.id === id);
+  const isOpen = r.status !== "resolved";
+  const actions = isOpen ? `
+    <div class="card"><h2>Assign staff</h2><label>Staff member<select id="st">${STAFF.map(s => `<option ${s === r.staff ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+      <button class="btn" onclick="adminAction('${id}','assign')">Assign and set In progress</button></div>
+    <div class="card"><h2>Estimate and note</h2><label>Estimated time<input id="es" value="${escapeHtml(r.estimate || "")}" placeholder="2 days"></label>
+      <label>Note for the student<textarea id="nt" rows="2">${escapeHtml(r.note || "")}</textarea></label>
+      <button class="btn o" onclick="adminAction('${id}','note')">Save (status stays the same)</button></div>
+    <div class="card"><h2>Resolve</h2><label>Fix photo (evidence)<input type="file" accept="image/*" onchange="setFixPhoto(this)"></label><img id="fp" class="th" hidden>
+      <button class="btn" onclick="adminAction('${id}','resolve')">Mark as Resolved</button><p class="mu">Resolved needs the fix photo.</p></div>`
+    : `<div class="card"><h2>Fix photo</h2><img src="${escapeHtml(r.fix_photo)}" class="big">
+      <button class="btn o" onclick="adminAction('${id}','reopen')">Reopen report</button><p class="mu">Status goes back to Pending and the fix photo is removed.</p></div>`;
+  $("app").innerHTML = `<div class="row"><h1>${escapeHtml(r.problem_type)} · ${escapeHtml(r.building)}-${escapeHtml(r.room_number)}</h1>${chip(r.status)}</div>
+    <div class="g2" style="align-items:start">
+      <div class="col"><div class="card"><h2>Report</h2><p class="mu">Sent by ${escapeHtml(r.student_name)} ${urgentTag(r)}</p><p>${escapeHtml(r.description)}</p>${photoStrip(r.photos)}</div>
+        <div class="card"><h2>History</h2>${historyList(r.history)}</div></div>
+      <div class="col">${actions}</div></div>
+    <p><a href="#" onclick="showAdminList();return false">Back to all reports</a></p>`;
+}
+
+async function setFixPhoto(input) {
+  fixPhoto = await shrinkPhoto(input.files[0]);
+  $("fp").src = fixPhoto;
+  $("fp").hidden = false;
+}
+
+// Runs one admin action: assign, note, resolve or reopen
+async function adminAction(id, kind) {
+  const r = reports.find(x => x.id === id);
+  try {
+    if (kind === "assign") {
+      const staff = $("st").value;
+      await api.updateReport(r, { staff, status: "in_progress" }, `Assigned to ${staff}, status In progress`);
+    }
+    if (kind === "note") {
+      const estimate = $("es").value.trim(), note = $("nt").value.trim();
+      const problem = validateAction("note", { estimate, note });
+      if (problem) throw new Error(problem);
+      await api.updateReport(r, { estimate: estimate || null, note: note || null }, "Estimate and note saved");
+    }
+    if (kind === "resolve") {
+      const problem = validateAction("resolve", { fixPhoto });
+      if (problem) throw new Error(problem);
+      await api.updateReport(r, { status: "resolved", fix_photo: fixPhoto, resolved_at: new Date().toISOString() }, "Resolved with fix photo");
+    }
+    if (kind === "reopen") {
+      await api.updateReport(r, { status: "pending", fix_photo: null, resolved_at: null }, "Reopened, status Pending, fix photo removed");
+    }
+    reports = await api.getReports();
+    showAdminDetail(id); // show the updated report
+  } catch (error) { alert(error.message); }
+}
+
+// ---------- Admin: statistics (FR4) ----------
+async function showStats() {
+  drawMenu(); refresh = null;
+  reports = await api.getReports();
+  const open = reports.filter(r => r.status !== "resolved");
+  // One bar per value, e.g. one bar per building
+  const bars = key => {
+    const counts = countBy(reports, key), max = Math.max(1, ...Object.values(counts));
+    return Object.entries(counts).map(([name, n]) => `<div><div class="row"><span>${escapeHtml(name)}</span><b>${n}</b></div><div class="bar"><i style="width:${n / max * 100}%"></i></div></div>`).join("") || '<p class="mu">No data</p>';
+  };
+  $("app").innerHTML = `<h1>Statistics</h1><div class="g3">
+      <div class="card"><span class="mu">Total reports</span><h2>${reports.length}</h2></div>
+      <div class="card"><span class="mu">Open · urgent open</span><h2>${open.length} · ${open.filter(r => r.urgent).length}</h2></div>
+      <div class="card"><span class="mu">Average time to fix</span><h2>${averageDaysToFix(reports).toFixed(1)} days</h2></div></div>
+    <div class="g2" style="align-items:start"><div class="card"><h2>By problem type</h2>${bars("problem_type")}</div><div class="card"><h2>By building</h2>${bars("building")}</div></div>`;
+}
+
+/* ===================== 7. START ===================== */
+function start() {
+  drawMenu(); refresh = null;
+  if (!me) return showLogin();
+  me.role === "admin" ? showAdminList() : showReportForm();
+}
+$("logo").innerHTML = logo(34, "#fff", "#7a1428"); // logo in the top bar
+$("banner").textContent = "Connected to Supabase";
+$("banner").style.background = "#DDF3E6";
+setInterval(() => { if (refresh) refresh().catch(() => {}); }, REFRESH_MS); // live updates
+start();
+</script></body></html>
